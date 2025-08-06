@@ -5,7 +5,9 @@
   "main": "index.js",
   "scripts": {
     "dev": "nodemon index.js",
-    "start": "node index.js"
+    "start": "node index.js",
+    "server": "node src/server.js",
+    "seed": "node seedProducts.js"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",

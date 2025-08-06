@@ -12,7 +12,14 @@ const auth = async (req, res, next) => {
       return res.status(401).json({ message: 'Access denied. No token provided.' });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback-secret');
+    // Use consistent JWT secret
+    const jwtSecret = process.env.JWT_SECRET || 'fallback-secret-key-for-development';
+    const decoded = jwt.verify(token, jwtSecret);
+    
+    if (!decoded || !decoded.id) {
+      return res.status(401).json({ message: 'Invalid token format.' });
+    }
+
     const user = await User.findById(decoded.id).select('-password');
     
     if (!user) {
@@ -26,8 +33,15 @@ const auth = async (req, res, next) => {
     req.user = user;
     next();
   } catch (error) {
-    console.error('Auth middleware error:', error);
-    res.status(401).json({ message: 'Invalid token.' });
+    console.error('Auth middleware error:', error.message);
+    
+    if (error.name === 'JsonWebTokenError') {
+      return res.status(401).json({ message: 'Invalid token signature.' });
+    } else if (error.name === 'TokenExpiredError') {
+      return res.status(401).json({ message: 'Token has expired.' });
+    } else {
+      return res.status(401).json({ message: 'Invalid token.' });
+    }
   }
 };
 

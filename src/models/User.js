@@ -35,10 +35,8 @@ userSchema.pre('save', async function(next) {
 userSchema.methods.comparePassword = async function(candidate) {
   try {
     const isMatch = await bcrypt.compare(candidate, this.password);
-    console.log('Password comparison:', { candidate: candidate ? 'provided' : 'missing', hashedPassword: this.password ? 'exists' : 'missing', isMatch });
     return isMatch;
   } catch (error) {
-    console.error('Password comparison error:', error);
     return false;
   }
 };

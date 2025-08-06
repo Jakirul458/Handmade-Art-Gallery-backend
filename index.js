@@ -9,21 +9,35 @@ require('dotenv').config();
 const app = express();
 
 // Connect to MongoDB
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/handmade-art-gallery', {
-  useNewUrlParser: true,
-  useUnifiedTopology: true
-}).then(() => {
+mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/handmade-art-gallery').then(() => {
   console.log('📦 Connected to MongoDB');
 }).catch(err => {
   console.error('❌ MongoDB connection error:', err);
 });
 
 // Middleware
+const corsOrigins = [
+  'http://localhost:3000', 
+  'http://localhost:5173',
+  'https://handmade-art-gallery.onrender.com',
+  'https://handmade-art-gallery-frontend.onrender.com',
+  'https://handmadeartgallery.vercel.app'
+];
+
+// Add frontend URL from environment if provided
+if (process.env.FRONTEND_URL) {
+  corsOrigins.push(process.env.FRONTEND_URL);
+}
+
 app.use(cors({
-  origin: ['http://localhost:3000', 'http://localhost:5173'], // Add your frontend URLs
-  credentials: true
+  origin: corsOrigins,
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }));
 app.use(express.json());
+
+
 
 // Ensure uploads directory exists
 const uploadsDir = path.join(__dirname, 'uploads');
@@ -114,6 +128,8 @@ app.get('/health', (req, res) => {
   res.json({ status: 'OK', message: 'Server is running' });
 });
 
+
+
 // Google Drive link validation endpoint
 app.post('/validate-drive-link', (req, res) => {
   const { url } = req.body;
@@ -144,8 +160,11 @@ app.post('/validate-drive-link', (req, res) => {
   });
 });
 
-// Auth routes
+// API routes
 app.use('/api/auth', require('./src/routes/auth'));
+app.use('/api/products', require('./src/routes/products'));
+app.use('/api/cart', require('./src/routes/cart'));
+app.use('/api/orders', require('./src/routes/orders'));
 
 // Error handling middleware
 app.use((error, req, res, next) => {

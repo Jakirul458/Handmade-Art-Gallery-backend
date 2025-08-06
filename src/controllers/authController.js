@@ -46,7 +46,7 @@ exports.register = async (req, res) => {
     
     // Return user data (without password)
     const userData = {
-      id: user._id,
+      _id: user._id,
       firstName: user.firstName,
       lastName: user.lastName,
       email: user.email,
@@ -72,8 +72,6 @@ exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
     
-    console.log('Login attempt for email:', email);
-    
     // Validation
     if (!email || !password) {
       return res.status(400).json({ message: 'Email and password are required' });
@@ -82,24 +80,18 @@ exports.login = async (req, res) => {
     // Find user
     const user = await User.findOne({ email });
     if (!user) {
-      console.log('User not found for email:', email);
       return res.status(401).json({ message: 'Invalid email or password' });
     }
 
-    console.log('User found:', user.email, 'Role:', user.role);
-
     // Check if account is active
     if (!user.isActive) {
-      console.log('Account is deactivated for email:', email);
       return res.status(401).json({ message: 'Account is deactivated. Please contact support.' });
     }
 
     // Verify password
     const isPasswordValid = await user.comparePassword(password);
-    console.log('Password validation result:', isPasswordValid);
     
     if (!isPasswordValid) {
-      console.log('Invalid password for email:', email);
       return res.status(401).json({ message: 'Invalid email or password' });
     }
 
@@ -108,7 +100,7 @@ exports.login = async (req, res) => {
     
     // Return user data (without password)
     const userData = {
-      id: user._id,
+      _id: user._id,
       firstName: user.firstName,
       lastName: user.lastName,
       email: user.email,
@@ -150,7 +142,7 @@ exports.googleLogin = async (req, res) => {
       await user.save();
     }
 
-    res.json({ token: generateToken(user), user: { id: user._id, email: user.email, role: user.role } });
+    res.json({ token: generateToken(user), user: { _id: user._id, email: user.email, role: user.role } });
   } catch (err) {
     res.status(401).json({ message: 'Google authentication failed' });
   }
@@ -224,7 +216,7 @@ exports.resetPassword = async (req, res) => {
 // Get user profile
 exports.getProfile = async (req, res) => {
   try {
-    const user = await User.findById(req.user.id).select('-password');
+    const user = await User.findById(req.user._id).select('-password');
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
@@ -232,7 +224,7 @@ exports.getProfile = async (req, res) => {
     res.json({ 
       success: true,
       user: {
-        id: user._id,
+        _id: user._id,
         firstName: user.firstName,
         lastName: user.lastName,
         email: user.email,
@@ -263,7 +255,7 @@ exports.updateProfile = async (req, res) => {
     if (profileImage) updateData.profileImage = profileImage;
 
     const user = await User.findByIdAndUpdate(
-      req.user.id,
+      req.user._id,
       updateData,
       { new: true, runValidators: true }
     ).select('-password');
@@ -276,7 +268,7 @@ exports.updateProfile = async (req, res) => {
       success: true,
       message: 'Profile updated successfully',
       user: {
-        id: user._id,
+        _id: user._id,
         firstName: user.firstName,
         lastName: user.lastName,
         email: user.email,

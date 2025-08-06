@@ -1,13 +1,26 @@
 const jwt = require('jsonwebtoken');
 
+// Use consistent JWT secret across the application
+const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret-key-for-development';
+
 exports.generateToken = (user) => {
-  return jwt.sign(
-    { id: user._id, role: user.role },
-    process.env.JWT_SECRET || 'fallback-secret-key-for-development',
-    { expiresIn: '7d' }
-  );
+  try {
+    return jwt.sign(
+      { id: user._id, role: user.role },
+      JWT_SECRET,
+      { expiresIn: '7d' }
+    );
+  } catch (error) {
+    console.error('Error generating token:', error.message);
+    throw new Error('Failed to generate authentication token');
+  }
 };
 
 exports.verifyToken = (token) => {
-  return jwt.verify(token, process.env.JWT_SECRET || 'fallback-secret-key-for-development');
+  try {
+    return jwt.verify(token, JWT_SECRET);
+  } catch (error) {
+    console.error('Error verifying token:', error.message);
+    throw error;
+  }
 }; 
