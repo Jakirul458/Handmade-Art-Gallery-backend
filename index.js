@@ -17,10 +17,7 @@ mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/handmade-
 
 // Middleware
 const corsOrigins = [
-  'http://localhost:3000', 
   'http://localhost:5173',
-  'https://handmade-art-gallery.onrender.com',
-  'https://handmade-art-gallery-frontend.onrender.com',
   'https://handmadeartgallery.vercel.app'
 ];
 
@@ -172,7 +169,7 @@ app.use((error, req, res, next) => {
   res.status(500).json({ error: 'Internal server error' });
 });
 
-const PORT = process.env.PORT || 5003;
+const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`✅ Server running on port ${PORT}`);
   console.log(`📁 Uploads directory: ${uploadsDir}`);
